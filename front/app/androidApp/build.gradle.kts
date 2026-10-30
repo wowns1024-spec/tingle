@@ -23,9 +23,17 @@ android {
     }
 
     // 팀 서명 키는 Jenkins Credentials(tingle-release-key · tingle-release-password)가 환경변수로 넘긴다 — 공개 APK 는 debug·release 모두 이 키로 찍는다.
-    // 키가 없는 PC 에서는 debug·release 모두 디버그 키로 서명한다.
+    // 키가 없는 PC 에서는 debug·release 모두 아래 팀 공용 디버그 키로 서명한다.
     val releaseKeystore = System.getenv("TINGLE_KEYSTORE")
     signingConfigs {
+        // 팀 공용 디버그 키. PC 마다 생성되는 ~/.android/debug.keystore 로 서명하면
+        // SHA-1 이 사람마다 달라져 구글·카카오 로그인이 막힌다. 지문 등록은 이 키 하나로 끝낸다.
+        getByName("debug") {
+            storeFile = rootProject.file("tingle-debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
         if (releaseKeystore != null) {
             create("release") {
                 storeFile = file(releaseKeystore)
